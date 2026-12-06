@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}信用卡帳單匯入{% endblock %} · Sure TWBank</title>
+  <link rel="stylesheet" href="{{ request.url_for('static', path='material.css').path }}">
+</head>
+<body>
+  <a class="skip" href="#main">跳至主要內容</a>
+  <header class="app-bar">
+    <a class="brand" href="/" aria-label="Sure TWBank 首頁">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Sure <b>TWBank</b></span>
+    </a>
+  </header>
+  <main id="main" tabindex="-1">{% block body %}{% endblock %}</main>
+</body>
+</html>

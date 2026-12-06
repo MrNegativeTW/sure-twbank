@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}匯入結果{% endblock %}
+{% block body %}
+{% set state = draft.status %}
+{% set attention = state in ['failed','revert_failed','unknown','submitting'] %}
+<section class="panel result">
+  <div class="state-mark {{ 'success' if state == 'complete' else 'warning' if attention else 'neutral' }}" aria-hidden="true">
+    {{ '✓' if state == 'complete' else '!' if attention else '↶' if state in ['reverted','reverting'] else '−' if state == 'cancelled' else '…' }}
+  </div>
+  <p class="result-bank">{{ banks[draft.bank] }}信用卡帳單</p>
+  <h1>{{ status_labels.get(state, state) }}</h1>
+  {% if draft.import_id %}<dl class="receipt"><dt>Sure 匯入識別碼</dt><dd><code>{{ draft.import_id }}</code></dd></dl>{% endif %}
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% if state in ['submitting','unknown'] %}<p>請先在 Sure 查閱匯入紀錄，再決定如何處理。系統不會自動重送。</p>{% endif %}
+  {% if state == 'pending' %}<p>若一直停在待處理，請在 Sure 匯入頁面核對並發布既有匯入。</p>{% endif %}
+  <div class="actions">
+    {% if state not in ['complete','failed','reverted'] %}
+      <a class="button primary" href="/statements/{{ draft.id }}">更新狀態</a>
+      <a class="button secondary" href="/">回到上傳頁</a>
+    {% else %}<a class="button primary" href="/">回到上傳頁</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

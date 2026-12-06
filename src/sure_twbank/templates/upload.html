@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="upload-layout">
+  <section class="intro" aria-labelledby="upload-title">
+    <h1 id="upload-title">匯入信用卡帳單</h1>
+    <p>上傳銀行發送的 PDF，核對交易後即可匯入 Sure。</p>
+    <div class="wallet-art" aria-hidden="true">
+      <div class="paper"><i></i><i></i><i></i><i></i></div>
+      <div class="bank-card"><span class="chip"></span><span class="stripes"></span><span class="card-line"></span></div>
+    </div>
+  </section>
+  <form class="panel upload-form" method="post" action="/statements" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
+    <label id="bank-label" class="field" for="bank">發卡銀行</label>
+    <div class="bank-picker">
+      <select id="bank" name="bank" required>
+        <option value="">請選擇銀行</option>
+        {% for id, label in banks.items() %}<option value="{{ id }}">{{ label }}</option>{% endfor %}
+      </select>
+      <button type="button" id="bank-trigger" class="bank-trigger" role="combobox"
+              aria-labelledby="bank-label" aria-expanded="false" aria-required="true"
+              aria-haspopup="listbox" aria-controls="bank-list" hidden><span></span></button>
+      <ul id="bank-list" class="bank-menu" role="listbox" aria-labelledby="bank-label" hidden></ul>
+    </div>
+    <small id="bank-error" class="bank-error" hidden>請選擇發卡銀行。</small>
+    <label class="field" for="file">信用卡對帳單 PDF</label>
+    <div class="file-field">
+      <span class="file-shape" aria-hidden="true"></span>
+      <input id="file" type="file" name="file" accept=".pdf,application/pdf" aria-describedby="file-hint" required>
+      <small id="file-hint">每份 PDF 上限 25 MiB</small>
+    </div>
+    <button class="button primary" type="submit">解析並預覽 <span aria-hidden="true">→</span></button>
+  </form>
+</div>
+<script type="module" src="{{ request.url_for('static', path='bank-picker.js').path }}"></script>
+{% endblock %}

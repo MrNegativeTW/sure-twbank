@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}核對交易明細{% endblock %}
+{% block body %}
+<div class="page-heading">
+  <h1>{{ banks[draft.bank] }}交易明細</h1>
+  <p>帳單共 {{ draft.document.entries|length }} 筆交易</p>
+</div>
+<dl class="totals">
+  {% for kind, total in totals.items() %}
+    <div><dt>{{ kind }}</dt><dd>{{ "{:,.2f}".format(total) }} <small>TWD</small></dd></div>
+  {% endfor %}
+</dl>
+{% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/statements/{{ draft.id }}/confirm">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="panel ledger" aria-label="帳戶與交易明細">
+    <div class="ledger-settings">
+      <label class="field" for="account">目標信用卡帳戶</label>
+      <select id="account" name="account" required>
+        <option value="">請選擇帳戶</option>
+        {% for a in accounts %}<option value="{{ a.id }}" {% if a.id == suggested %}selected{% endif %}>{{ a.name }}（{{ a.currency }}）</option>{% endfor %}
+      </select>
+      <p class="hint">匯入日期採入帳日，缺少入帳日的列採消費日。請核對繳款與轉帳紀錄。</p>
+    </div>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="交易明細">
+      <table>
+        <thead><tr><th scope="col">匯入</th><th scope="col">消費日</th><th scope="col">入帳日</th><th scope="col">交易摘要</th><th scope="col">類型</th><th scope="col" class="num">金額 TWD</th><th scope="col">頁碼</th></tr></thead>
+        <tbody>
+          {% for row in draft.document.entries %}
+            <tr>
+              <td class="pick"><label class="check-target"><input type="checkbox" name="selected" aria-label="選取第 {{ loop.index }} 筆" value="{{ loop.index0 }}" {% if (selected is none and row.kind != '繳款') or (selected is not none and loop.index0 in selected) %}checked{% endif %}></label></td>
+              <td class="date purchase"><span class="mobile-label">消費日 </span>{{ row.date }}</td><td class="date posting"><span class="mobile-label">入帳日 </span>{{ row.booked or '—' }}</td>
+              <td class="description">{{ row.name }}{% if row.notes %}<small>{{ row.notes }}</small>{% endif %}</td>
+              <td class="category"><span class="kind">{{ row.kind }}</span></td><td class="num">{{ row.amount }}<small class="mobile-label"> TWD</small></td><td class="page"><span class="mobile-label">頁碼 </span>{{ row.page }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% set review = draft.document.notices|selectattr('review')|list %}
+  {% if draft.document.notices %}
+    <details class="notices{% if review %} attention{% endif %}" {% if review %}open{% endif %}>
+      <summary>排除列與核對結果（{{ draft.document.notices|length }}）</summary>
+      <ul>{% for n in draft.document.notices %}<li><strong>第 {{ n.page }} 頁{% if n.review %} · 請核對{% endif %}</strong>{{ n.message }}</li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+  <div class="confirm-actions">
+    {% if review %}<label class="ack"><input type="checkbox" name="reviewed" value="yes" required>已核對上述差異與排除列，確認只送出勾選的明細。</label>{% endif %}
+    <button class="button primary" type="submit" {% if not accounts %}disabled{% endif %}>確認送到 Sure <span aria-hidden="true">→</span></button>
+  </div>
+</form>
+{% endblock %}
