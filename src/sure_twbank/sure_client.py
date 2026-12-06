@@ -68,7 +68,8 @@ class SureClient:
             raise SureError("Sure 預檢未通過，請核對欄位、帳戶、筆數及匯入上限。")
 
     def publish(self, payload):
-        data = self.request("POST", "imports", json={**payload, "publish": True}).get("data", {})
+        # Sure 2026.11.30 checks for the string literal; newer releases accept it too.
+        data = self.request("POST", "imports", json={**payload, "publish": "true"}).get("data", {})
         if not data.get("id"):
             raise SureError("Sure 回應缺少匯入識別碼。")
         return data

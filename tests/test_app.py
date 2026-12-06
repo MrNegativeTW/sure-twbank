@@ -33,6 +33,8 @@ class FakeSure:
             return httpx.Response(200, json={"data": {"valid": not self.bad_preflight,
                                   "errors": [], "warnings": [], "stats": {"rows_count": 1}}})
         if path == "/api/v1/imports":
+            if json.loads(request.content).get("publish") != "true":
+                return httpx.Response(201, json={"data": {"id": "draft", "status": "pending"}})
             if self.rejected:
                 return httpx.Response(422, json={"error": "validation_failed"})
             if self.timeout:
@@ -86,7 +88,7 @@ def test_confirm_once_and_poll(setup):
     sent, = fake.writes
     payload = json.loads(sent.content)
     preflight = next(r for r in fake.calls if r.url.path.endswith("/preflight"))
-    assert {**json.loads(preflight.content), "publish": True} == payload
+    assert {**json.loads(preflight.content), "publish": "true"} == payload
     assert list(csv.DictReader(StringIO(payload["raw_file_content"]))) == [
         {"date": "2026-04-12", "name": '測試, "商店"', "amount": "-120", "currency": "TWD", "notes": ""}
     ]

@@ -8,10 +8,10 @@
 
 ```sh
 uv sync --locked
-uv run uvicorn sure_twbank.app:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn sure_twbank.app:app --reload --host 127.0.0.1 --port 3010
 ```
 
-已建立虛擬環境時，也可以直接執行 `.venv/bin/python -m uvicorn sure_twbank.app:app --host 127.0.0.1 --port 8000`。瀏覽 `http://127.0.0.1:8000`。首次設定可從 `.env.example` 建立 `.env`，填寫五家銀行各自的 `CC_*` 密碼。應用程式啟動時讀取設定。只做解析與預覽時，Sure 連線資訊可以留空。帳戶對帳單的 `CHECKING_*` 保留給後續階段。
+已建立虛擬環境時，也可以直接執行 `.venv/bin/python -m uvicorn sure_twbank.app:app --host 127.0.0.1 --port 3010`。瀏覽 `http://127.0.0.1:3010`。首次設定可從 `.env.example` 建立 `.env`，填寫五家銀行各自的 `CC_*` 密碼。應用程式啟動時讀取設定。只做解析與預覽時，Sure 連線資訊可以留空。帳戶對帳單的 `CHECKING_*` 保留給後續階段。
 
 若要匯入，設定 `SURE_BASE_URL` 為 Sure 的服務根網址，`SURE_API_KEY` 需可讀取帳戶及建立交易匯入。選擇新臺幣信用卡帳戶，核對交易列、來源頁碼及小計差異，按「確認送到 Sure」。匯入日期優先採入帳日，繳款列預設不勾選。送出結果未知時請先查閱 Sure 匯入紀錄。
 
@@ -33,4 +33,4 @@ uv run pytest
 docker compose up -d --build
 ```
 
-持久化資料存於 `twbank-data` volume。設定既有代理服務將**限授權使用者存取**的入口指向 `twbank:8000`；此工具共用部署者的 Sure API 金鑰，瀏覽器工作階段用於區分預覽。Compose 預設僅讓 proxy network 存取服務。
+持久化資料存於 `twbank-data` volume。設定既有代理服務將**限授權使用者存取**的入口指向 `twbank:3010`；此工具共用部署者的 Sure API 金鑰，瀏覽器工作階段用於區分預覽。Compose 預設僅讓 proxy network 存取服務。
